@@ -3,14 +3,12 @@
 
 ## Workflow 01 — Enquiry Intake and AI Classification
 
-```mermaid
 flowchart LR
-    A["Customer Form"] --> B["Basic LLM Chain"]
-    B --> C["Google Gemini"]
+    A["Enquiry Form"] --> B["LLM Chain"]
+    B --> C["Gemini AI"]
     C --> D["Output Parser"]
     D --> E["Google Sheets"]
-    E --> F["Internal Gmail Alert"]
-```
+    E --> F["Gmail Alert"]
 
 ## Workflow 02 — Human Approval and Email Dispatch
 
