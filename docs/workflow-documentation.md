@@ -183,3 +183,34 @@ Review AI-generated content before approving customer communication.
 Keep private workflow credentials outside exported workflow files.
 
 Do not expose personal customer data in screenshots or repository files.
+## 9. Failure Recovery and Duplicate-Dispatch Protection
+
+### Dispatch safeguards
+
+Workflow 02 follows this sequence:
+
+1. Retrieve enquiries where Approval Status is `Approved` and Email Sent Status is `Not Sent`.
+2. Update the record to `Sending` before Gmail dispatch.
+3. Record the dispatch attempt timestamp.
+4. Send the approved customer email through Gmail.
+5. After successful Gmail execution, capture the Gmail Message ID and update Email Sent Status to `Sent`.
+
+Records marked `Sending` are excluded from normal processing, reducing the risk of automatic duplicate dispatch.
+
+### Manual recovery procedure
+
+If a record remains in `Sending`:
+
+1. Do not automatically retry the email.
+2. Check Gmail's Sent folder using the recipient, subject and dispatch attempt timestamp.
+3. If the email is confirmed as sent, manually update the tracker to `Sent` and document the recovery decision.
+4. If reliable evidence confirms the email was not sent, a reviewer may reset the status to `Not Sent` after investigation.
+5. Record the investigation and decision in `Recovery Notes`.
+
+### Reliability limitation
+
+This design reduces duplicate-dispatch risk but does not guarantee exactly-once email delivery.
+
+If Gmail accepts an email but the final Google Sheets update fails, the record may remain in `Sending`, and the Gmail Message ID may not be stored in the tracker. Manual verification is therefore required.
+
+Automatic retries are intentionally disabled.
