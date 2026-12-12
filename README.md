@@ -21,7 +21,10 @@ This project demonstrates how AI and workflow automation can streamline these ac
 - Human approval checkpoint before customer email dispatch.
 - Automated internal Gmail notifications.
 - Customer email dispatch after approval.
-- Email status tracking: Pending, Sending, Sent and Not Sent.
+- Separate approval and email dispatch status tracking.
+- Dispatch attempt timestamp recording.
+- Gmail Message ID capture after successful dispatch.
+- Manual recovery tracking for interrupted dispatch operations.
 
 ## System Architecture
 
@@ -67,10 +70,11 @@ Internal Gmail Notification
 
 1. Schedule Trigger checks the Google Sheets tracker every minute.
 2. Google Sheets retrieves enquiries marked Approved and Not Sent.
-3. IF node validates the approval conditions.
+3. IF node validates both approval conditions.
 4. Approved records are updated to Sending.
-5. Gmail sends the prepared customer email.
-6. Google Sheets updates the email status to Sent.
+5. The dispatch attempt timestamp is recorded.
+6. Gmail sends the prepared customer email.
+7. After successful Gmail execution, Google Sheets captures the Gmail Message ID and updates the email status to Sent.
 
 **Architecture:**
 
@@ -91,7 +95,13 @@ IF: Approved AND Not Sent
          Update Status: Sending
                 |
                 v
+         Record Dispatch Timestamp
+                |
+                v
          Gmail: Send Customer Email
+                |
+                v
+         Capture Gmail Message ID
                 |
                 v
          Update Status: Sent
@@ -101,11 +111,15 @@ IF: Approved AND Not Sent
 
 ### Workflow 01 — Enquiry Intake and AI Classification
 
-![Workflow 01 - Enquiry Intake](docs/screenshots/workflow-01-enquiry-intake.png)
+[Workflow 01 - Enquiry Intake](https://github.com/Abhishek-14-CFD/ai-powered-business-enquiry-automation/blob/main/docs/screenshots/workflow-01-enquiry-intake.png)
+
+![Workflow 01 - Enquiry Intake](https://github.com/Abhishek-14-CFD/ai-powered-business-enquiry-automation/raw/main/docs/screenshots/workflow-01-enquiry-intake.png)
 
 ### Workflow 02 — Human Approval and Email Dispatch
 
-![Workflow 02 - Approval and Email Dispatch](docs/screenshots/workflow-02-approval-dispatch.png)
+[Workflow 02 - Approval and Email Dispatch](https://github.com/Abhishek-14-CFD/ai-powered-business-enquiry-automation/blob/main/docs/screenshots/workflow-02-approval-dispatch.png)
+
+![Workflow 02 - Approval and Email Dispatch](https://github.com/Abhishek-14-CFD/ai-powered-business-enquiry-automation/raw/main/docs/screenshots/workflow-02-approval-dispatch.png)
 
 ## Technology Stack
 
@@ -121,7 +135,7 @@ IF: Approved AND Not Sent
 
 ## Google Sheets Enquiry Tracker
 
-The Google Sheets tracker acts as the central record for incoming enquiries.
+The Google Sheets tracker contains **22 columns** and acts as the central record for incoming enquiries.
 
 It stores:
 
@@ -133,10 +147,28 @@ It stores:
 - Recommended actions
 - Responsible departments
 - Draft email subject and body
-- Urgency
+- Urgency and submission timestamp
 - Approval status
-- Reviewer information
+- Reviewer information and review date
 - Email dispatch status
+- Dispatch attempt timestamp
+- Gmail Message ID
+- Recovery notes
+
+### Approval and Email Status Tracking
+
+The tracker maintains separate statuses for human approval and email dispatch.
+
+**Approval Status:**
+- Pending
+- Approved
+
+**Email Sent Status:**
+- Not Sent
+- Sending
+- Sent
+
+This separation helps distinguish human approval from the actual email dispatch process.
 
 ## Human-in-the-Loop Design
 
@@ -152,7 +184,7 @@ This approach helps maintain human oversight and reduces unintended customer com
 
 The workflows were tested using synthetic business enquiries.
 
-Verified operations include:
+### Verified Operations
 
 - Enquiry form submission.
 - AI classification and structured output generation.
@@ -160,30 +192,56 @@ Verified operations include:
 - Internal Gmail notifications.
 - Department recommendation tests.
 - Approval condition validation.
+- Email status transition to Sending.
 - Customer email dispatch through Gmail.
 - Successful update of the email status to Sent.
+- Receipt of test emails in the developer's own test mailboxes.
 
-## Current Limitations
+The dispatch timestamp and Gmail Message ID mappings have been configured in the respective Google Sheets update nodes. Their updated end-to-end behaviour remains subject to a fresh controlled verification.
 
-- Failed email dispatches may require manual recovery.
+## Error Handling and Reliability
+
+The workflow uses a status-based safeguard to reduce duplicate email dispatch.
+
+Before Gmail dispatch, the record is marked as Sending and the dispatch attempt timestamp is recorded.
+
+After successful Gmail execution, the workflow captures the Gmail Message ID and updates the email status to Sent.
+
+Records marked Sending are excluded from normal scheduled processing.
+
+### Manual Recovery Procedure
+
+If a record remains in Sending:
+
+1. Do not automatically retry the email.
+2. Check Gmail's Sent folder using the recipient, subject and dispatch attempt timestamp.
+3. If the email is confirmed as sent, manually update the tracker to Sent and document the recovery decision.
+4. If reliable evidence confirms the email was not sent, a reviewer may reset the status to Not Sent after investigation.
+5. Record the investigation and recovery decision in Recovery Notes.
+
+### Current Limitations
+
+- Failed or interrupted email dispatches may require manual investigation.
 - A record can remain in Sending if the final Google Sheets update fails.
 - Exactly-once email delivery is not guaranteed.
-- Automated error recovery and retry handling are not yet implemented.
+- The Gmail Message ID may not be recorded if the final tracker update fails.
+- Automatic retries are intentionally disabled to reduce duplicate-send risk.
 
 ## Future Improvements
 
-- Automated error handling and retry mechanisms.
-- Stronger duplicate-send prevention.
-- Approval audit trail and reviewer tracking.
-- Enquiry analytics dashboard.
-- Enhanced monitoring and reporting.
+- Dedicated error logging and execution monitoring.
+- Safer recovery workflows with human verification.
+- Improved dispatch audit trails.
+- Enhanced approval history and reviewer tracking.
+- Enquiry analytics dashboard using Power BI.
+- Operational performance reporting.
 - Integration with additional business communication channels.
 
 ## Project Documentation
 
-- [Workflow Documentation](docs/workflow-documentation.md)
-- [Workflow Architecture](docs/workflow-architecture.md)
-- [Enquiry Tracker](AI_Customer_Enquiry_Tracker.xlsx)
+- [Workflow Documentation](https://github.com/Abhishek-14-CFD/ai-powered-business-enquiry-automation/blob/main/docs/workflow-documentation.md)
+- [Workflow Architecture](https://github.com/Abhishek-14-CFD/ai-powered-business-enquiry-automation/blob/main/docs/workflow-architecture.md)
+- [Enquiry Tracker](https://github.com/Abhishek-14-CFD/ai-powered-business-enquiry-automation/blob/main/AI_Customer_Enquiry_Tracker.xlsx)
 
 ## Project Structure
 
@@ -199,8 +257,7 @@ ai-powered-business-enquiry-automation/
     │
     └── screenshots/
         ├── workflow-01-enquiry-intake.png
-        ├── workflow-02-approval-dispatch.png
-        └── Screenshots for project workflows
+        └── workflow-02-approval-dispatch.png
 ```
 
 ## Author
@@ -209,7 +266,8 @@ ai-powered-business-enquiry-automation/
 
 M.Sc. Industrial Engineering Student
 
-Areas of Interest:
+**Areas of Interest:**
+
 - Industrial AI
 - AI Workflow Automation
 - Process Optimisation
