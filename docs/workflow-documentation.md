@@ -1,12 +1,14 @@
-# Workflow Documentation
+# Nexora Industrial GmbH — Workflow Documentation
+
+**Nexora Industrial GmbH is a fictional portfolio demonstration brand.**
 
 ## 1. Overview
 
-The AI-Powered Business Enquiry Automation project uses two n8n workflows to manage enquiry intake, AI-assisted analysis, human review and customer email dispatch.
+The Nexora Industrial GmbH — AI-Powered Business Enquiry Automation project uses two n8n workflows to manage enquiry intake, AI-assisted analysis, human review and customer email dispatch.
 
 The stack uses Google Gemini, Google Sheets and Gmail. Customer communication is kept behind a human approval step.
 
-## 2. Workflow 01 — Customer Enquiry Intake & Classification
+## 2. Workflow 01 — Nexora Customer Enquiry Intake & Classification
 
 ### Objective
 
@@ -37,7 +39,7 @@ The enquiry category and urgency are supplied through the form.
 
 AI processing occurs before the enquiry is appended to Google Sheets. If the LLM Chain or parser fails, the raw submission may not be stored in the tracker. Persisting the raw submission before AI processing remains a planned improvement.
 
-## 3. Workflow 02 — Customer Enquiry Approval & Email Dispatch
+## 3. Workflow 02 — Nexora Customer Enquiry Approval & Email Dispatch
 
 ### Objective
 
@@ -143,17 +145,14 @@ The Workflow 01 Basic LLM Chain has retry-on-failure enabled. This is separate f
 - Workflow 02 retrieval and IF condition inspection
 - Configuration of Sending status, read-back verification and final Sent/Message ID write-back
 
-The latest Workflow 02 reliability changes have been configured and visually reviewed. They have **not** yet been proven by a fresh end-to-end dispatch test.
+The latest Workflow 02 configuration was tested end-to-end on 14 December 2026 using one explicitly approved synthetic enquiry (ENQ-192) and a developer-controlled test mailbox. The n8n execution succeeded, the email was received, and the tracker showed Sent with the dispatch timestamp and Gmail Message ID populated. Workflow 02 was deactivated after the test. This proves one successful single-record path only; failure recovery, batch processing and concurrency behaviour remain untested.
 
 ### Verification still required
 
-- Controlled end-to-end test using a developer-controlled mailbox and an explicitly approved synthetic record.
-- Verify that the first update writes Sending and the timestamp.
-- Verify that the read-back and IF1 gate work as intended.
-- Verify that Gmail returns a message ID and the final update writes Sent plus that ID to the correct Enquiry ID.
-- Verify that the dispatch timestamp remains present after the final update.
+- Test multiple eligible records and confirm intended processing behaviour.
 - Test interrupted executions and the manual recovery procedure.
 - Assess overlapping execution behaviour before activation.
+- Continue to verify Sent status, Gmail Message ID and dispatch timestamp on future controlled tests.
 
 ## 8. Security Considerations
 
