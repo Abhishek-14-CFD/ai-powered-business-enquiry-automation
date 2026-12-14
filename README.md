@@ -6,9 +6,7 @@ The solution automates enquiry intake, AI-based analysis, structured information
 
 ## Project Overview
 
-Businesses receive enquiries that require classification, review, assignment and timely responses.
-
-This project demonstrates how AI and workflow automation can streamline these activities through two connected workflows while retaining human control over customer communication.
+Businesses receive enquiries that require classification, review, assignment and timely responses. This project demonstrates how AI and workflow automation can streamline these activities through two connected workflows while retaining human control over customer communication.
 
 ## Key Features
 
@@ -22,8 +20,9 @@ This project demonstrates how AI and workflow automation can streamline these ac
 - Automated internal Gmail notifications.
 - Customer email dispatch after approval.
 - Separate approval and email dispatch status tracking.
-- Dispatch attempt timestamp recording.
-- Gmail Message ID write-back configured in the final update node.
+- Unique Enquiry ID used for Workflow 02 row matching.
+- Dispatch attempt timestamp and Gmail Message ID fields.
+- Read-back verification of the Sending status before Gmail dispatch.
 - Manual recovery guidance for interrupted dispatch operations.
 
 ## System Architecture
@@ -32,55 +31,26 @@ The project consists of two interconnected workflows.
 
 ### Workflow 01 — Enquiry Intake and AI Classification
 
-**Objective:** Automate the collection, classification and initial processing of incoming business enquiries.
-
-**Workflow process:**
-
 1. Customer submits an enquiry through the n8n form.
-2. The Basic LLM Chain processes the submitted enquiry.
-3. Google Gemini provides the language model for the chain.
-4. The Structured Output Parser formats the generated response through the chain's parser input.
-5. Google Sheets stores the original enquiry and AI-generated information.
-6. Gmail sends an internal notification.
+2. The Basic LLM Chain processes the submission using Google Gemini.
+3. The Structured Output Parser structures the response through the chain's parser input.
+4. Google Sheets stores the original enquiry and AI-generated information.
+5. Gmail sends an internal notification.
 
-**Architecture:**
-
-~~~mermaid
-flowchart LR
-    A["Customer Form"] --> B["Basic LLM Chain"]
-    M["Google Gemini"] -. "Model input" .-> B
-    P["Structured Output Parser"] -. "Output parser input" .-> B
-    B --> C["Google Sheets"]
-    C --> D["Internal Gmail Notification"]
-~~~
+The Gemini Chat Model and Structured Output Parser are supporting subnodes of the Basic LLM Chain, not sequential downstream steps.
 
 ### Workflow 02 — Human Approval and Email Dispatch
 
-**Objective:** Send customer email responses only after human approval.
+1. A Schedule Trigger checks the tracker every minute when the workflow is active.
+2. Google Sheets retrieves the first matching row with Approval Status = Approved and Email Sent Status = Not Sent.
+3. An IF node rechecks both conditions.
+4. The record is matched by Enquiry ID and updated to Sending; the dispatch attempt timestamp is recorded.
+5. A second Google Sheets read-back checks the same Enquiry ID and Sending status.
+6. IF1 allows Gmail only when the read-back status is Sending.
+7. Gmail sends the draft to the original enquiry's email address.
+8. The final Google Sheets update matches by Enquiry ID and is configured to write Sent and the Gmail Message ID.
 
-**Workflow process:**
-
-1. Schedule Trigger checks the Google Sheets tracker every minute.
-2. Google Sheets retrieves enquiries marked Approved and Not Sent.
-3. IF node rechecks both conditions using AND logic.
-4. Eligible records are updated to Sending.
-5. The dispatch attempt timestamp is recorded.
-6. Gmail sends the prepared customer email.
-7. The final Google Sheets node is configured to update the status to Sent and capture the Gmail Message ID.
-
-**Architecture:**
-
-~~~mermaid
-flowchart TD
-    A["Schedule Trigger"] --> B["Get matching rows"]
-    B --> C{"Approved AND Not Sent?"}
-    C -->|True| D["Mark Sending"]
-    D --> E["Gmail: Send customer email"]
-    E --> F["Mark Sent and save Message ID"]
-    C -->|False| G["No dispatch in this execution"]
-~~~
-
-The false branch has no downstream action. Eligible records are checked again during the next scheduled execution.
+The read-back step is a consistency check, not an atomic lock. It does not eliminate overlapping-execution races.
 
 ## Workflow Screenshots
 
@@ -110,89 +80,74 @@ The false branch has no downstream action. Eligible records are checked again du
 
 ## Google Sheets Enquiry Tracker
 
-The portfolio tracker contains **22 columns** and acts as the central record for incoming enquiries.
+The live tracker has **23 columns (A–W)**. It stores customer and enquiry information, AI-generated analysis, recommendations, email drafts, urgency, submission timestamp, approval status, reviewer information, email dispatch status and recovery information.
 
-It stores customer information, enquiry details, AI-generated analysis, recommendations, email drafts, urgency, submission timestamp, approval status, reviewer information, email dispatch status, dispatch attempt timestamp, Gmail Message ID and recovery notes.
+The final four columns are:
 
-### Separate status tracking
+| Column | Field |
+|---|---|
+| T | Dispatch Attempted At |
+| U | Gmail Message ID |
+| V | Recovery Notes |
+| W | Enquiry ID |
 
-**Approval Status:** Pending, Approved
+**Approval Status:** Pending, Approved, Rejected.
 
-**Email Sent Status:** Not Sent, Sending, Sent
-
-This separation distinguishes human approval from the actual email dispatch process.
+**Email Sent Status:** Not Sent, Sending, Sent, Failed.
 
 ## Human-in-the-Loop Design
 
-The system uses AI to support enquiry analysis and email drafting, but customer communication remains subject to human approval.
+AI supports enquiry analysis and email drafting, but customer communication remains subject to human approval. Workflow 02 checks for Approval Status = Approved and Email Sent Status = Not Sent before entering the dispatch path.
 
-The reviewer can examine the generated information and email draft before changing the approval status to Approved.
-
-Workflow 02 checks for both Approval Status = Approved and Email Sent Status = Not Sent before entering the dispatch path. The current workflow does not yet enforce a non-empty reviewer name or review date in its IF conditions.
+The current workflow does not enforce a non-empty reviewer name or review date in its IF conditions.
 
 ## Testing and Validation
 
-The workflows have been exercised using synthetic business enquiries.
+Workflow 01 has been exercised with synthetic enquiries, including form submission, AI classification, Google Sheets record creation and internal Gmail notifications.
 
-### Previously exercised operations
+Workflow 02's updated configuration has been visually reviewed: first-row retrieval, Enquiry ID matching, Sending read-back, IF1 gate, Gmail retry disabled and final Sent/Message ID mappings.
 
-- Enquiry form submission.
-- AI classification and structured output generation.
-- Google Sheets record creation.
-- Internal Gmail notifications.
-- Department recommendation tests.
-- Approval condition validation.
-- Email status transition to Sending.
-- Customer email dispatch through Gmail to a developer-controlled test mailbox.
-
-### Verification still required
-
-The final Google Sheets update node is configured to set the email status to Sent and capture the Gmail Message ID. Fresh controlled end-to-end verification of these write-backs is still required. The dispatch timestamp mapping also needs fresh verification.
+**The updated Workflow 02 has not yet passed a fresh end-to-end dispatch test.** Final Sent status, Gmail Message ID and timestamp write-back still require controlled verification.
 
 ## Error Handling and Reliability
-
-The workflow uses a status-based safeguard to reduce duplicate email dispatch.
-
-Before Gmail dispatch, the record is marked as Sending and the dispatch attempt timestamp is recorded. After successful Gmail execution, the final Sheets update is configured to capture the Gmail Message ID and update the email status to Sent.
-
-Records marked Sending are excluded from normal scheduled retrieval.
 
 ### Manual Recovery Procedure
 
 If a record remains in Sending:
 
-1. Do not automatically retry the email.
-2. Check Gmail's Sent folder using the recipient, subject and dispatch attempt timestamp.
-3. If the email is confirmed as sent, manually update the tracker to Sent and document the recovery decision.
-4. If reliable evidence confirms the email was not sent, a reviewer may reset the status to Not Sent after investigation.
-5. Record the investigation and recovery decision in Recovery Notes.
+1. Do not automatically retry or reset the email.
+2. Inspect the relevant n8n execution and Gmail Sent folder using recipient, subject and dispatch attempt timestamp.
+3. If the email is confirmed as sent, manually update the tracker to Sent, record the Gmail Message ID if available, and document the evidence in Recovery Notes.
+4. If reliable evidence confirms the email was not sent, a reviewer may reset the status to Not Sent after investigation and document the reason.
+5. If the outcome is uncertain, leave the record in Sending and investigate. Do not risk a duplicate customer email.
+
+The Failed status is for investigation, not an automatic resend instruction.
 
 ### Current Limitations
 
-- Failed or interrupted email dispatches may require manual investigation.
-- A record can remain in Sending if the final Google Sheets update fails.
+- The read-back check is not an atomic lock; overlapping scheduled executions can still race.
+- Returning only the first matching row does not prevent overlapping runs.
+- A record can remain in Sending after an interrupted execution.
+- Gmail may accept a message even if the final Sheets update fails.
 - Exactly-once email delivery is not guaranteed.
-- The Gmail Message ID may not be recorded if the final tracker update fails.
-- Both Workflow 02 update nodes currently match using row_number, not a stable unique Enquiry ID.
-- The current workflow export has no Loop Over Items node; multi-record and partial-failure behaviour requires controlled testing.
-- No explicit error branch or dedicated error-notification path is configured in the inspected workflow.
-- Workflow 02 is currently inactive and should remain inactive until reliability testing is complete.
+- There is no dedicated error-notification branch.
+- Final Sent status, Message ID and timestamp write-back require controlled verification.
+- Workflow 02 is currently inactive and must remain inactive until reliability testing is complete.
 
 ### Retry Behaviour
 
-The Workflow 01 Basic LLM Chain has retry-on-failure enabled in its current configuration. This is separate from customer email dispatch. Workflow 02 has no configured automatic Gmail retry path; automatic resend is avoided because Gmail may have accepted a message even if a later step fails.
+The Workflow 01 Basic LLM Chain has retry-on-failure enabled. Workflow 02's Gmail node has Retry On Fail disabled and On Error set to Stop Workflow. Automatic Gmail resend is avoided because Gmail may already have accepted a message when a later step fails.
 
 ## Future Improvements
 
-- Add a stable unique Enquiry ID and use it for all tracker updates.
+- Implement and test a concurrency safeguard stronger than a read-back check.
+- Perform controlled synthetic dispatch and failure tests.
+- Verify final Gmail Message ID, Sent status and timestamp write-back.
 - Persist the raw enquiry before AI processing.
-- Test and implement safe one-at-a-time dispatch handling.
-- Add explicit error logging, monitoring and recovery notifications.
-- Verify final Gmail Message ID and timestamp write-back.
 - Strengthen approval audit controls and record-change checks.
+- Add explicit error monitoring and recovery notifications.
 - Add a reproducible setup guide and synthetic test suite.
 - Build an enquiry analytics dashboard using Power BI.
-- Add operational performance reporting.
 
 ## Project Documentation
 
@@ -204,14 +159,11 @@ The Workflow 01 Basic LLM Chain has retry-on-failure enabled in its current conf
 
 ~~~text
 ai-powered-business-enquiry-automation/
-│
 ├── README.md
 ├── AI_Customer_Enquiry_Tracker.xlsx
-│
 └── docs/
     ├── workflow-documentation.md
     ├── workflow-architecture.md
-    │
     └── screenshots/
         ├── workflow-01-enquiry-intake.png
         └── workflow-02-approval-dispatch.png
@@ -223,13 +175,7 @@ ai-powered-business-enquiry-automation/
 
 M.Sc. Industrial Engineering Student
 
-**Areas of Interest:**
-
-- Industrial AI
-- AI Workflow Automation
-- Process Optimisation
-- Data Analytics
-- Industrial Engineering
+**Areas of Interest:** Industrial AI, AI Workflow Automation, Process Optimisation, Data Analytics and Industrial Engineering.
 
 GitHub: [Abhishek-14-CFD](https://github.com/Abhishek-14-CFD)
 
