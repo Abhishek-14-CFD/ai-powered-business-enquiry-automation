@@ -1,4 +1,6 @@
-# AI-Powered Business Enquiry Automation
+# Nexora Industrial GmbH — Nexora Industrial GmbH — AI-Powered Business Enquiry Automation
+
+**Nexora Industrial GmbH is a fictional organisation created solely for this portfolio demonstration.** It does not represent a claim of company registration, commercial operations or an official business email domain.
 
 An AI-assisted business enquiry management system built using **n8n, Google Gemini, Google Sheets and Gmail**.
 
@@ -29,7 +31,7 @@ Businesses receive enquiries that require classification, review, assignment and
 
 The project consists of two interconnected workflows.
 
-### Workflow 01 — Enquiry Intake and AI Classification
+### Workflow 01 — Nexora Business Enquiry Intake and AI Classification
 
 1. Customer submits an enquiry through the n8n form.
 2. The Basic LLM Chain processes the submission using Google Gemini.
@@ -39,7 +41,7 @@ The project consists of two interconnected workflows.
 
 The Gemini Chat Model and Structured Output Parser are supporting subnodes of the Basic LLM Chain, not sequential downstream steps.
 
-### Workflow 02 — Human Approval and Email Dispatch
+### Workflow 02 — Nexora Customer Enquiry Approval & Email Dispatch
 
 1. A Schedule Trigger checks the tracker every minute when the workflow is active.
 2. Google Sheets retrieves the first matching row with Approval Status = Approved and Email Sent Status = Not Sent.
@@ -54,13 +56,13 @@ The read-back step is a consistency check, not an atomic lock. It does not elimi
 
 ## Workflow Screenshots
 
-### Workflow 01 — Enquiry Intake and AI Classification
+### Workflow 01 — Nexora Business Enquiry Intake and AI Classification
 
 [Workflow 01 - Enquiry Intake](https://github.com/Abhishek-14-CFD/ai-powered-business-enquiry-automation/blob/main/docs/screenshots/workflow-01-enquiry-intake.png)
 
 ![Workflow 01 - Enquiry Intake](https://github.com/Abhishek-14-CFD/ai-powered-business-enquiry-automation/raw/main/docs/screenshots/workflow-01-enquiry-intake.png)
 
-### Workflow 02 — Human Approval and Email Dispatch
+### Workflow 02 — Nexora Customer Enquiry Approval & Email Dispatch
 
 [Workflow 02 - Approval and Email Dispatch](https://github.com/Abhishek-14-CFD/ai-powered-business-enquiry-automation/blob/main/docs/screenshots/workflow-02-approval-dispatch.png)
 
@@ -103,11 +105,11 @@ The current workflow does not enforce a non-empty reviewer name or review date i
 
 ## Testing and Validation
 
-Workflow 01 has been exercised with synthetic enquiries, including form submission, AI classification, Google Sheets record creation and internal Gmail notifications.
+Workflow 01 has been exercised with synthetic enquiries, including form submission, AI classification, Google Sheets record creation, internal Gmail notifications and department-routing test cases.
 
-Workflow 02's updated configuration has been visually reviewed: first-row retrieval, Enquiry ID matching, Sending read-back, IF1 gate, Gmail retry disabled and final Sent/Message ID mappings.
+**Workflow 02 end-to-end test — 14 December 2026:** one explicitly approved synthetic enquiry (ENQ-192) was dispatched to a developer-controlled test mailbox. The n8n execution succeeded; the test email was received; and the tracker showed Email Sent Status = Sent with a dispatch timestamp and Gmail Message ID populated. Workflow 02 was then deactivated.
 
-**The updated Workflow 02 has not yet passed a fresh end-to-end dispatch test.** Final Sent status, Gmail Message ID and timestamp write-back still require controlled verification.
+This verifies one successful single-record dispatch path only. Multiple eligible records, interrupted executions, failure recovery and concurrent execution behaviour remain untested. Exactly-once delivery is not guaranteed.
 
 ## Error Handling and Reliability
 
