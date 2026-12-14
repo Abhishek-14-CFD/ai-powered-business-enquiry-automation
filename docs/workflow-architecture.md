@@ -1,6 +1,6 @@
 # Nexora Industrial GmbH — Workflow Architecture
 
-**Nexora Industrial GmbH is a fictional portfolio demonstration brand.**
+**Nexora Industrial GmbH is a fictional portfolio demonstration brand, positioned as premium industrial technology.** The proposed tagline is “Engineering Tomorrow's Industry.” Brand palette: navy `#14283F`, slate `#24445D`, teal `#38B9C8`, light grey `#E8EEF2` and white `#FFFFFF`. The connected Gmail account is a personal test account, not an official Nexora business mailbox.
 
 ## Project Overview
 
@@ -114,7 +114,7 @@ The Email Sent Status dropdown contains Not Sent, Sending, Sent and Failed.
 - IF1 routes only its True branch to Gmail.
 - Gmail automatic retry is disabled; errors stop the workflow.
 - The final update matches by Enquiry ID and is configured to write Sent and the Gmail Message ID.
-- Workflow 02 remains inactive pending controlled reliability testing.
+- Workflow 02 is currently inactive. Keep it inactive until further controlled reliability testing is complete.
 
 ### Test evidence — 14 December 2026
 
@@ -127,7 +127,7 @@ One explicitly approved synthetic enquiry (ENQ-192) was successfully dispatched 
 - A record can remain Sending after an interrupted execution or a failure before/after Gmail.
 - Gmail may accept a message even if the final Sheets update fails; the tracker can then remain Sending without a stored Message ID.
 - Exactly-once email delivery is not guaranteed.
-- The final Sent, Message ID and timestamp behaviour still requires fresh end-to-end verification.
+- One successful synthetic single-record test on 14 December 2026 verified the Sent status, Gmail Message ID and dispatch timestamp write-back. Additional cases remain untested.
 - There is no dedicated error-notification branch.
 
 ### Manual Recovery
