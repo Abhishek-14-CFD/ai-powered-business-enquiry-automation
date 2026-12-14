@@ -67,15 +67,15 @@ The read-back step is a consistency check, not an atomic lock. It does not elimi
 
 ### Workflow 01 — Nexora Business Enquiry Intake and AI Classification
 
-[Workflow 01 - Enquiry Intake](https://github.com/Abhishek-14-CFD/ai-powered-business-enquiry-automation/blob/main/docs/screenshots/workflow-01-enquiry-intake.png)
+[Workflow 01 - Enquiry Intake](https://github.com/Abhishek-14-CFD/ai-powered-business-enquiry-automation/blob/main/docs/screenshots/Workflow%2001%20%E2%80%94%20Intake%20%26%20Classification.png)
 
-![Workflow 01 - Enquiry Intake](https://github.com/Abhishek-14-CFD/ai-powered-business-enquiry-automation/raw/main/docs/screenshots/workflow-01-enquiry-intake.png)
+![Workflow 01 - Enquiry Intake](https://github.com/Abhishek-14-CFD/ai-powered-business-enquiry-automation/raw/main/docs/screenshots/Workflow%2001%20%E2%80%94%20Intake%20%26%20Classification.png)
 
 ### Workflow 02 — Nexora Customer Enquiry Approval & Email Dispatch
 
-[Workflow 02 - Approval and Email Dispatch](https://github.com/Abhishek-14-CFD/ai-powered-business-enquiry-automation/blob/main/docs/screenshots/workflow-02-approval-dispatch.png)
+[Workflow 02 - Approval and Email Dispatch](https://github.com/Abhishek-14-CFD/ai-powered-business-enquiry-automation/blob/main/docs/screenshots/Workflow%2002%20%E2%80%94%20Approval%20%26%20Email%20Dispatch.png)
 
-![Workflow 02 - Approval and Email Dispatch](https://github.com/Abhishek-14-CFD/ai-powered-business-enquiry-automation/raw/main/docs/screenshots/workflow-02-approval-dispatch.png)
+![Workflow 02 - Approval and Email Dispatch](https://github.com/Abhishek-14-CFD/ai-powered-business-enquiry-automation/raw/main/docs/screenshots/Workflow%2002%20%E2%80%94%20Approval%20%26%20Email%20Dispatch.png)
 
 ## Technology Stack
 
@@ -176,8 +176,8 @@ ai-powered-business-enquiry-automation/
     ├── workflow-documentation.md
     ├── workflow-architecture.md
     └── screenshots/
-        ├── workflow-01-enquiry-intake.png
-        └── workflow-02-approval-dispatch.png
+        ├── Workflow 01 — Intake & Classification.png
+        └── Workflow 02 — Approval & Email Dispatch.png
 ~~~
 
 ## Author
