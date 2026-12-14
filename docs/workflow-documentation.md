@@ -1,6 +1,6 @@
 # Nexora Industrial GmbH — Workflow Documentation
 
-**Nexora Industrial GmbH is a fictional portfolio demonstration brand.**
+**Nexora Industrial GmbH is a fictional portfolio demonstration brand, positioned as premium industrial technology.** The proposed tagline is “Engineering Tomorrow's Industry.” Brand palette: navy `#14283F`, slate `#24445D`, teal `#38B9C8`, light grey `#E8EEF2` and white `#FFFFFF`. The connected Gmail account is a personal test account, not an official Nexora business mailbox.
 
 ## 1. Overview
 
@@ -115,7 +115,7 @@ The Email Sent Status dropdown includes Not Sent, Sending, Sent and Failed. The 
 - IF1 allows Gmail only when the read-back status equals Sending.
 - Gmail automatic retry is disabled and its On Error setting is Stop Workflow.
 - The final Update Row node matches by Enquiry ID and is configured to write Sent and the Gmail Message ID.
-- Workflow 02 remains inactive pending controlled reliability testing.
+- Workflow 02 is currently inactive. Keep it inactive until further controlled reliability testing is complete.
 
 ### Known limitations
 
@@ -125,8 +125,8 @@ The Email Sent Status dropdown includes Not Sent, Sending, Sent and Failed. The 
 - Gmail may accept a message even if the final Google Sheets update fails. In that case the tracker can remain Sending and the Message ID may not be recorded.
 - Exactly-once email delivery is not guaranteed.
 - There is no dedicated error-notification branch in the current workflow.
-- The final Sent status and Gmail Message ID mappings are configured but still require fresh end-to-end verification.
-- The dispatch timestamp mapping is configured but its retention through a complete dispatch still requires controlled verification.
+- The Sent status and Gmail Message ID write-back were verified in the single synthetic ENQ-192 end-to-end test on 14 December 2026. Additional test cases remain necessary.
+- The dispatch timestamp was verified in the ENQ-192 test; broader failure and recovery cases remain untested.
 
 ### Retry behaviour
 
@@ -152,7 +152,7 @@ The latest Workflow 02 configuration was tested end-to-end on 14 December 2026 u
 - Test multiple eligible records and confirm intended processing behaviour.
 - Test interrupted executions and the manual recovery procedure.
 - Assess overlapping execution behaviour before activation.
-- Continue to verify Sent status, Gmail Message ID and dispatch timestamp on future controlled tests.
+- Verify Sent status, Gmail Message ID and dispatch timestamp across additional controlled cases.
 
 ## 8. Security Considerations
 
