@@ -6,6 +6,15 @@ An AI-assisted business enquiry management system built using **n8n, Google Gemi
 
 The solution automates enquiry intake, AI-based analysis, structured information extraction, department recommendations and email drafting, while retaining human approval before customer email dispatch.
 
+## Brand Identity
+
+- **Organisation:** Nexora Industrial GmbH (fictional demonstration brand)
+- **Positioning:** Premium industrial technology
+- **Tagline:** Engineering Tomorrow's Industry.
+- **Palette:** Navy `#14283F`, slate `#24445D`, teal `#38B9C8`, light grey `#E8EEF2`, white `#FFFFFF`.
+
+The brand is used only to make this portfolio demonstration coherent. It is not a representation of a verified registered business, and the connected Gmail account is a personal test account rather than an official Nexora mailbox.
+
 ## Project Overview
 
 Businesses receive enquiries that require classification, review, assignment and timely responses. This project demonstrates how AI and workflow automation can streamline these activities through two connected workflows while retaining human control over customer communication.
@@ -82,7 +91,7 @@ The read-back step is a consistency check, not an atomic lock. It does not elimi
 
 ## Google Sheets Enquiry Tracker
 
-The live tracker has **23 columns (A–W)**. It stores customer and enquiry information, AI-generated analysis, recommendations, email drafts, urgency, submission timestamp, approval status, reviewer information, email dispatch status and recovery information.
+The live Google Sheets tracker has **23 columns (A–W)**. The public, sanitised Excel demonstration workbook is a separate downloadable artefact; its exact schema should be checked against the workbook before assuming it mirrors every live operational column. It stores customer and enquiry information, AI-generated analysis, recommendations, email drafts, urgency, submission timestamp, approval status, reviewer information, email dispatch status and recovery information.
 
 The final four columns are:
 
@@ -133,7 +142,7 @@ The Failed status is for investigation, not an automatic resend instruction.
 - Gmail may accept a message even if the final Sheets update fails.
 - Exactly-once email delivery is not guaranteed.
 - There is no dedicated error-notification branch.
-- Final Sent status, Message ID and timestamp write-back require controlled verification.
+- The successful ENQ-192 test verified Sent status, Gmail Message ID and dispatch timestamp write-back for one synthetic record only.
 - Workflow 02 is currently inactive and must remain inactive until reliability testing is complete.
 
 ### Retry Behaviour
@@ -144,7 +153,7 @@ The Workflow 01 Basic LLM Chain has retry-on-failure enabled. Workflow 02's Gmai
 
 - Implement and test a concurrency safeguard stronger than a read-back check.
 - Perform controlled synthetic dispatch and failure tests.
-- Verify final Gmail Message ID, Sent status and timestamp write-back.
+- Test final Gmail Message ID, Sent status and timestamp write-back across additional controlled cases.
 - Persist the raw enquiry before AI processing.
 - Strengthen approval audit controls and record-change checks.
 - Add explicit error monitoring and recovery notifications.
@@ -155,14 +164,14 @@ The Workflow 01 Basic LLM Chain has retry-on-failure enabled. Workflow 02's Gmai
 
 - [Workflow Documentation](https://github.com/Abhishek-14-CFD/ai-powered-business-enquiry-automation/blob/main/docs/workflow-documentation.md)
 - [Workflow Architecture](https://github.com/Abhishek-14-CFD/ai-powered-business-enquiry-automation/blob/main/docs/workflow-architecture.md)
-- [Enquiry Tracker](https://github.com/Abhishek-14-CFD/ai-powered-business-enquiry-automation/blob/main/AI_Customer_Enquiry_Tracker.xlsx)
+- [Enquiry Tracker](https://github.com/Abhishek-14-CFD/ai-powered-business-enquiry-automation/blob/main/AI_Customer_Enquiry_Tracker_Nexora.xlsx)
 
 ## Project Structure
 
 ~~~text
 ai-powered-business-enquiry-automation/
 ├── README.md
-├── AI_Customer_Enquiry_Tracker.xlsx
+├── AI_Customer_Enquiry_Tracker_Nexora.xlsx
 └── docs/
     ├── workflow-documentation.md
     ├── workflow-architecture.md
