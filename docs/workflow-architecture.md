@@ -1,13 +1,15 @@
-# Workflow Architecture
+# Nexora Industrial GmbH — Workflow Architecture
+
+**Nexora Industrial GmbH is a fictional portfolio demonstration brand.**
 
 ## Project Overview
 
-The AI-Powered Business Enquiry Automation system consists of two connected n8n workflows.
+The Nexora Industrial GmbH — AI-Powered Business Enquiry Automation system consists of two connected n8n workflows.
 
 - **Workflow 01:** Captures incoming business enquiries, analyses them using Google Gemini, generates structured information and stores the results in Google Sheets before sending an internal Gmail notification.
 - **Workflow 02:** Retrieves human-approved enquiries, claims one eligible record for dispatch, verifies the claim by reading the tracker again, sends the customer email through Gmail and updates the record.
 
-## Workflow 01 — Enquiry Intake and AI Classification
+## Workflow 01 — Nexora Business Enquiry Intake and AI Classification
 
 ### Objective
 
@@ -30,7 +32,7 @@ flowchart LR
 
 AI processing occurs before the enquiry is appended to Google Sheets. If the AI chain or parser fails, the raw enquiry may not reach the tracker. Persisting the raw submission before AI processing is a planned reliability improvement.
 
-## Workflow 02 — Human Approval and Email Dispatch
+## Workflow 02 — Nexora Customer Enquiry Approval & Email Dispatch
 
 ### Objective
 
@@ -113,6 +115,10 @@ The Email Sent Status dropdown contains Not Sent, Sending, Sent and Failed.
 - Gmail automatic retry is disabled; errors stop the workflow.
 - The final update matches by Enquiry ID and is configured to write Sent and the Gmail Message ID.
 - Workflow 02 remains inactive pending controlled reliability testing.
+
+### Test evidence — 14 December 2026
+
+One explicitly approved synthetic enquiry (ENQ-192) was successfully dispatched to a developer-controlled test mailbox. The n8n execution succeeded, the email was received, and the tracker was updated to Sent with a dispatch timestamp and Gmail Message ID. Workflow 02 was deactivated after the test. This is evidence for one successful single-record path only; it does not validate batch processing, failure recovery or concurrency behaviour.
 
 ### Important limitations
 
