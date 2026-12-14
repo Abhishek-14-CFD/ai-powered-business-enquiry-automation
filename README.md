@@ -1,4 +1,4 @@
-# Nexora Industrial GmbH — Nexora Industrial GmbH — AI-Powered Business Enquiry Automation
+# Nexora Industrial GmbH — AI-Powered Business Enquiry Automation
 
 **Nexora Industrial GmbH is a fictional organisation created solely for this portfolio demonstration.** It does not represent a claim of company registration, commercial operations or an official business email domain.
 
