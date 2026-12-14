@@ -176,8 +176,8 @@ ai-powered-business-enquiry-automation/
     ├── workflow-documentation.md
     ├── workflow-architecture.md
     └── screenshots/
-        ├── Workflow 01 — Intake & Classification.png
-        └── Workflow 02 — Approval & Email Dispatch.png
+        ├── workflow-01-enquiry-intake.png
+        └── workflow-02-approval-dispatch.png
 ~~~
 
 ## Author
