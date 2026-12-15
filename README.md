@@ -194,3 +194,10 @@ GitHub: [Abhishek-14-CFD](https://github.com/Abhishek-14-CFD)
 ---
 
 *This project is developed as a practical demonstration of AI-assisted business process automation, workflow orchestration and human-in-the-loop system design.*
+
+
+### Export audit — 15 December 2026
+
+The supplied n8n exports were inspected: Workflow 01 contains 6 nodes and is marked active; Workflow 02 contains 9 nodes and is marked inactive. The exports contain credential references and a live Google Sheets document identifier, so public copies must remove those bindings and replace the sheet identifier with a setup placeholder. Workflow 01 also contains a hard-coded internal notification recipient, which must be replaced with a user-configured placeholder in the public export.
+
+A discrepancy was identified in the supplied Workflow 02 export: the **Mark Email as Failed** update writes Failed, preserves the dispatch-attempt timestamp and adds recovery notes, but does not explicitly clear the Gmail Message ID. The sanitised portfolio export adds an empty Gmail Message ID mapping to prevent a stale ID being retained. This is a correction to the portable export only; the live n8n workflow has not been changed or re-verified. Apply the same mapping in the live node and export again if the live configuration is intended to match the portfolio copy.
