@@ -59,7 +59,7 @@ The Gemini Chat Model and Structured Output Parser are supporting subnodes of th
 5. A second Google Sheets read-back checks the same Enquiry ID and Sending status.
 6. IF1 allows Gmail only when the read-back status is Sending.
 7. Gmail sends the draft to the original enquiry's email address.
-8. The final Google Sheets update matches by Enquiry ID and is configured to write Sent and the Gmail Message ID.
+8. Gmail has separate success and error outputs. The success path updates the tracker to Sent and stores the Gmail Message ID. The error path updates the tracker to Failed and writes recovery guidance; it does not automatically retry.
 
 The read-back step is a consistency check, not an atomic lock. It does not eliminate overlapping-execution races.
 
@@ -118,7 +118,7 @@ Workflow 01 has been exercised with synthetic enquiries, including form submissi
 
 **Workflow 02 end-to-end test — 14 December 2026:** one explicitly approved synthetic enquiry (ENQ-192) was dispatched to a developer-controlled test mailbox. The n8n execution succeeded; the test email was received; and the tracker showed Email Sent Status = Sent with a dispatch timestamp and Gmail Message ID populated. Workflow 02 was then deactivated.
 
-This verifies one successful single-record dispatch path only. Multiple eligible records, interrupted executions, failure recovery and concurrent execution behaviour remain untested. Exactly-once delivery is not guaranteed.
+Additional controlled tests on 15 December 2026 exercised the multi-record queue, rejection filtering, Gmail failure handling and manual recovery. ENQ-200 and ENQ-201 were approved test records; the queue test showed both reaching Sent, while ENQ-198 remained Rejected and was excluded. A deliberate missing-recipient test for ENQ-201 produced a Gmail error and successfully routed the record to Failed with recovery notes. After correcting the test recipient, the user manually reset the record to Not Sent and reported a successful recovery send with a new Gmail Message ID. The final post-recovery tracker row was not independently re-verified from a screenshot. These tests do not establish exactly-once delivery or safe concurrent execution.
 
 ## Error Handling and Reliability
 
@@ -141,13 +141,13 @@ The Failed status is for investigation, not an automatic resend instruction.
 - A record can remain in Sending after an interrupted execution.
 - Gmail may accept a message even if the final Sheets update fails.
 - Exactly-once email delivery is not guaranteed.
-- There is no dedicated error-notification branch.
-- The successful ENQ-192 test verified Sent status, Gmail Message ID and dispatch timestamp write-back for one synthetic record only.
+- Gmail errors are routed to a dedicated Mark Email as Failed Google Sheets update. This records a failure state and recovery note; it is not an automated retry.
+- ENQ-192 verified a successful single-record send and tracker write-back. Later tests exercised queue handling, rejection exclusion, failure-state write-back and a manually initiated recovery send; evidence strength varies by test.
 - Workflow 02 is currently inactive and must remain inactive until reliability testing is complete.
 
 ### Retry Behaviour
 
-The Workflow 01 Basic LLM Chain has retry-on-failure enabled. Workflow 02's Gmail node has Retry On Fail disabled and On Error set to Stop Workflow. Automatic Gmail resend is avoided because Gmail may already have accepted a message when a later step fails.
+The Workflow 01 Basic LLM Chain has retry-on-failure enabled. Workflow 02's Gmail node has Retry On Fail disabled and On Error set to Continue (using error output), routing failures to Mark Email as Failed. Automatic Gmail resend is avoided because Gmail may already have accepted a message when a later step fails.
 
 ## Future Improvements
 
@@ -177,7 +177,7 @@ ai-powered-business-enquiry-automation/
     ├── workflow-architecture.md
     └── screenshots/
         ├── workflow-01-enquiry-intake.png
-        └── workflow-02-approval-dispatch.png
+        └── Workflow 02 — Approval & Email Dispatch.png
 ~~~
 
 ## Author
