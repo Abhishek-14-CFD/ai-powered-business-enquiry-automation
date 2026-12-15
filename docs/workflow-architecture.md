@@ -70,7 +70,7 @@ The read-back check verifies the stored Sending status before Gmail. It is not a
 | IF1 | Allows Gmail only when the read-back status is Sending. |
 | Gmail Send Message | Sends the original enquiry's draft to its customer email address. Retry On Fail is disabled; On Error uses Continue (using error output). |
 | Mark Email as Sent | Success output only. Matches by Enquiry ID; writes Sent and the Gmail Message ID returned by Gmail. |
-| Mark Email as Failed | Error output only. Matches by Enquiry ID; writes Failed, preserves the dispatch-attempt timestamp, clears the Gmail Message ID and records recovery guidance. |
+| Mark Email as Failed | Error output only. Matches by Enquiry ID; writes Failed, preserves the dispatch-attempt timestamp and records recovery guidance. The supplied live export does not explicitly clear Gmail Message ID; the sanitised public export adds an empty mapping as a documented portability correction. |
 
 ### Status Lifecycles
 
