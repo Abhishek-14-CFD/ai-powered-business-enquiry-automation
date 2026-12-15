@@ -47,7 +47,7 @@ Dispatch a prepared customer email only after a human has approved the enquiry.
 
 ### Current workflow sequence
 
-1. **Schedule Trigger** runs every minute. Workflow 02 is currently inactive and must remain inactive until reliability testing is complete.
+1. **Schedule Trigger** runs every minute. Workflow 02 is currently inactive. Keep it inactive except during explicitly authorised, controlled tests.
 2. **Get row(s) in sheet** filters for Approval Status = Approved AND Email Sent Status = Not Sent. The node is configured to return only the first matching row.
 3. **IF** rechecks Approval Status = Approved AND Email Sent Status = Not Sent. Only its True branch continues.
 4. **Update row in sheet1** matches the record using Enquiry ID, changes Email Sent Status to Sending and records Dispatch Attempted At.
@@ -117,7 +117,7 @@ The Email Sent Status dropdown includes Not Sent, Sending, Sent and Failed. The 
 - Gmail automatic retry is disabled and its error output is connected to Mark Email as Failed.
 - The success Update Row matches by Enquiry ID and writes Sent plus the Gmail Message ID.
 - The error Update Row matches by Enquiry ID and writes Failed plus a recovery note; it clears the Gmail Message ID.
-- Workflow 02 is currently inactive. Keep it inactive until further controlled reliability testing is complete.
+- Workflow 02 is currently inactive. Keep it inactive except during explicitly authorised, controlled tests.
 
 ### Known limitations
 
@@ -127,8 +127,10 @@ The Email Sent Status dropdown includes Not Sent, Sending, Sent and Failed. The 
 - Gmail may accept a message even if the final Google Sheets update fails. In that case the tracker can remain Sending and the Message ID may not be recorded.
 - Exactly-once email delivery is not guaranteed.
 - Gmail errors have a dedicated tracker-update branch, but no separate operator notification is sent.
-- The Sent status and Gmail Message ID write-back were verified in the single synthetic ENQ-192 end-to-end test on 14 December 2026. Additional test cases remain necessary.
-- The dispatch timestamp was verified in the ENQ-192 test; broader failure and recovery cases remain untested.
+- ENQ-192 verified the successful single-record path, including Sent status, Gmail Message ID and dispatch timestamp.
+- The 15 December queue test showed ENQ-200 and ENQ-201 reaching Sent while rejected ENQ-198 was excluded.
+- The deliberate invalid-recipient test routed ENQ-201 to Failed and wrote recovery notes.
+- The user reported a successful manual recovery send after correcting the recipient and resetting Failed to Not Sent; the final tracker row was not independently verified from a screenshot.
 
 ### Retry behaviour
 
@@ -147,7 +149,7 @@ The Workflow 01 Basic LLM Chain has retry-on-failure enabled. This is separate f
 - Workflow 02 retrieval and IF condition inspection
 - Configuration of Sending status, read-back verification and final Sent/Message ID write-back
 
-The latest Workflow 02 configuration was tested end-to-end on 14 December 2026 using one explicitly approved synthetic enquiry (ENQ-192) and a developer-controlled test mailbox. The n8n execution succeeded, the email was received, and the tracker showed Sent with the dispatch timestamp and Gmail Message ID populated. Workflow 02 was deactivated after the test. This proves one successful single-record path only; failure recovery, batch processing and concurrency behaviour remain untested.
+Workflow 02 was tested on 14–15 December 2026 using synthetic enquiries and a developer-controlled test mailbox. ENQ-192 verified a successful single-record dispatch and tracker write-back. A later queue test showed ENQ-200 and ENQ-201 reaching Sent while rejected ENQ-198 was excluded. A deliberate invalid-recipient test routed ENQ-201 to Failed with recovery notes. After correcting the recipient, the user manually reset the status and reported a successful recovery send with a new Gmail Message ID; the final post-recovery tracker row was not independently verified. These tests do not establish exactly-once delivery or safe concurrency.
 
 ### Verification still required
 
