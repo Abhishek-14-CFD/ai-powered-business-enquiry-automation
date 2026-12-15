@@ -55,7 +55,7 @@ Dispatch a prepared customer email only after a human has approved the enquiry.
 6. **IF1** checks that the read-back status is Sending. Only its True branch connects to Gmail; the False branch has no downstream action.
 7. **Send Customer Email** sends the draft using Gmail. The recipient, subject and body expressions reference the original enquiry row. Retry On Fail is OFF and On Error is Continue (using error output).
 8. **Success output — Mark Email as Sent:** matches by Enquiry ID, changes Email Sent Status to Sent and stores the Gmail Message ID returned by Gmail.
-9. **Error output — Mark Email as Failed:** matches by Enquiry ID, changes Email Sent Status to Failed, preserves the dispatch-attempt timestamp, clears the Gmail Message ID and writes a recovery note. This branch records the failure for human investigation; it does not retry the email.
+9. **Error output — Mark Email as Failed:** matches by Enquiry ID, changes Email Sent Status to Failed, preserves the dispatch-attempt timestamp and writes a recovery note. The supplied live export does not explicitly clear Gmail Message ID; the sanitised public export adds an empty mapping as a documented portability correction. This branch records the failure for human investigation; it does not retry the email.
 
 The read-back step verifies that the tracker shows Sending before Gmail is called. It is a useful consistency check, but it is not an atomic lock and does not eliminate overlapping-execution races.
 
