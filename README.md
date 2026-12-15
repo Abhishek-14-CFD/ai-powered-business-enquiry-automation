@@ -143,7 +143,7 @@ The Failed status is for investigation, not an automatic resend instruction.
 - Exactly-once email delivery is not guaranteed.
 - Gmail errors are routed to a dedicated Mark Email as Failed Google Sheets update. This records a failure state and recovery note; it is not an automated retry.
 - ENQ-192 verified a successful single-record send and tracker write-back. Later tests exercised queue handling, rejection exclusion, failure-state write-back and a manually initiated recovery send; evidence strength varies by test.
-- Workflow 02 is currently inactive and must remain inactive until reliability testing is complete.
+- Workflow 02 is currently inactive. Keep it inactive except during explicitly authorised, controlled tests.
 
 ### Retry Behaviour
 
@@ -152,8 +152,9 @@ The Workflow 01 Basic LLM Chain has retry-on-failure enabled. Workflow 02's Gmai
 ## Future Improvements
 
 - Implement and test a concurrency safeguard stronger than a read-back check.
-- Perform controlled synthetic dispatch and failure tests.
-- Test final Gmail Message ID, Sent status and timestamp write-back across additional controlled cases.
+- Verify the final ENQ-201 recovery tracker row and preserve a separate test log.
+- Evaluate a stronger concurrency safeguard before any routine activation.
+- Add operator alerting for Failed and stuck Sending records.
 - Persist the raw enquiry before AI processing.
 - Strengthen approval audit controls and record-change checks.
 - Add explicit error monitoring and recovery notifications.
