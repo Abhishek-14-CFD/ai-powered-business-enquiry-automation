@@ -53,8 +53,9 @@ Dispatch a prepared customer email only after a human has approved the enquiry.
 4. **Update row in sheet1** matches the record using Enquiry ID, changes Email Sent Status to Sending and records Dispatch Attempted At.
 5. **Get row(s) in sheet1** reads the same Enquiry ID again and filters for Email Sent Status = Sending. It is also configured to return only the first matching row.
 6. **IF1** checks that the read-back status is Sending. Only its True branch connects to Gmail; the False branch has no downstream action.
-7. **Send a message** sends the draft using Gmail. The recipient, subject and body expressions reference the original enquiry row. Retry On Fail is OFF and On Error is Stop Workflow.
-8. **Update row in sheet** matches by Enquiry ID, changes Email Sent Status to Sent and stores the Gmail Message ID returned by the Gmail node.
+7. **Send Customer Email** sends the draft using Gmail. The recipient, subject and body expressions reference the original enquiry row. Retry On Fail is OFF and On Error is Continue (using error output).
+8. **Success output — Mark Email as Sent:** matches by Enquiry ID, changes Email Sent Status to Sent and stores the Gmail Message ID returned by Gmail.
+9. **Error output — Mark Email as Failed:** matches by Enquiry ID, changes Email Sent Status to Failed, preserves the dispatch-attempt timestamp, clears the Gmail Message ID and writes a recovery note. This branch records the failure for human investigation; it does not retry the email.
 
 The read-back step verifies that the tracker shows Sending before Gmail is called. It is a useful consistency check, but it is not an atomic lock and does not eliminate overlapping-execution races.
 
@@ -113,8 +114,9 @@ The Email Sent Status dropdown includes Not Sent, Sending, Sent and Failed. The 
 - The first Update Row node matches by Enquiry ID and writes Sending plus a dispatch timestamp.
 - A second Google Sheets read-back checks the same Enquiry ID and Sending status.
 - IF1 allows Gmail only when the read-back status equals Sending.
-- Gmail automatic retry is disabled and its On Error setting is Stop Workflow.
-- The final Update Row node matches by Enquiry ID and is configured to write Sent and the Gmail Message ID.
+- Gmail automatic retry is disabled and its error output is connected to Mark Email as Failed.
+- The success Update Row matches by Enquiry ID and writes Sent plus the Gmail Message ID.
+- The error Update Row matches by Enquiry ID and writes Failed plus a recovery note; it clears the Gmail Message ID.
 - Workflow 02 is currently inactive. Keep it inactive until further controlled reliability testing is complete.
 
 ### Known limitations
@@ -124,13 +126,13 @@ The Email Sent Status dropdown includes Not Sent, Sending, Sent and Failed. The 
 - A record can remain Sending if an execution fails or stops before Gmail or before the final tracker update.
 - Gmail may accept a message even if the final Google Sheets update fails. In that case the tracker can remain Sending and the Message ID may not be recorded.
 - Exactly-once email delivery is not guaranteed.
-- There is no dedicated error-notification branch in the current workflow.
+- Gmail errors have a dedicated tracker-update branch, but no separate operator notification is sent.
 - The Sent status and Gmail Message ID write-back were verified in the single synthetic ENQ-192 end-to-end test on 14 December 2026. Additional test cases remain necessary.
 - The dispatch timestamp was verified in the ENQ-192 test; broader failure and recovery cases remain untested.
 
 ### Retry behaviour
 
-The Workflow 01 Basic LLM Chain has retry-on-failure enabled. This is separate from customer email dispatch. Workflow 02's Gmail node has Retry On Fail disabled. Automatic Gmail resend is intentionally avoided because Gmail may already have accepted a message when a later step fails.
+The Workflow 01 Basic LLM Chain has retry-on-failure enabled. This is separate from customer email dispatch. Workflow 02's Gmail node has Retry On Fail disabled and On Error set to Continue (using error output). The error output writes Failed and recovery guidance to the tracker. Automatic Gmail resend is intentionally avoided because Gmail may already have accepted a message even when the workflow reports an error.
 
 ## 7. Testing
 
@@ -149,10 +151,10 @@ The latest Workflow 02 configuration was tested end-to-end on 14 December 2026 u
 
 ### Verification still required
 
-- Test multiple eligible records and confirm intended processing behaviour.
-- Test interrupted executions and the manual recovery procedure.
-- Assess overlapping execution behaviour before activation.
-- Verify Sent status, Gmail Message ID and dispatch timestamp across additional controlled cases.
+- Test interrupted executions where Gmail may have accepted the message but the final Sheets update fails.
+- Assess overlapping execution behaviour before activation; the read-back is not an atomic lock.
+- Independently verify the final tracker row after the ENQ-201 recovery send.
+- Test operator alerting and monitoring; the current error branch only updates the tracker.
 
 ## 8. Security Considerations
 
@@ -176,7 +178,7 @@ If a record remains in Sending:
 4. If reliable evidence confirms the message was not sent, a reviewer may reset the status to Not Sent after investigation and document the reason in Recovery Notes.
 5. If the outcome is uncertain, leave the record in Sending and escalate for manual investigation. Do not risk a duplicate customer email.
 
-The Failed status is for investigation and must not be treated as permission to resend automatically.
+The Failed status is for investigation and must not be treated as permission to resend automatically. The error branch is a tracker-state update, not proof that Gmail definitely did not deliver the message.
 
 ### Reliability limitations
 
@@ -190,4 +192,4 @@ The system relies on human investigation for interrupted dispatch operations rat
 2. Run a controlled synthetic dispatch test only after the concurrency approach and test recipient are confirmed.
 3. Verify Sent status, Gmail Message ID and dispatch timestamp write-back.
 4. Test failure cases and document recovery evidence.
-5. Keep Workflow 02 inactive until these checks pass.
+5. Keep Workflow 02 inactive except during explicitly authorised, controlled tests.
