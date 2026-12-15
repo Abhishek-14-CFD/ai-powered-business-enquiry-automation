@@ -7,7 +7,7 @@
 The Nexora Industrial GmbH — AI-Powered Business Enquiry Automation system consists of two connected n8n workflows.
 
 - **Workflow 01:** Captures incoming business enquiries, analyses them using Google Gemini, generates structured information and stores the results in Google Sheets before sending an internal Gmail notification.
-- **Workflow 02:** Retrieves human-approved enquiries, claims one eligible record for dispatch, verifies the claim by reading the tracker again, sends the customer email through Gmail and updates the record.
+- **Workflow 02:** Retrieves human-approved enquiries, claims one eligible record for dispatch, verifies the claim by reading the tracker again, sends the customer email through Gmail and updates the record. Gmail success and error outputs are handled separately.
 
 ## Workflow 01 — Nexora Business Enquiry Intake and AI Classification
 
@@ -48,7 +48,8 @@ flowchart TD
     D --> E["Read back same Enquiry ID: Sending"]
     E --> F{"Read-back status = Sending?"}
     F -->|True| G["Gmail: send customer email"]
-    G --> H["Update by Enquiry ID: Sent + Gmail Message ID"]
+    G -->|Success| H["Mark Email as Sent: Sent + Gmail Message ID"]
+    G -->|Error| K["Mark Email as Failed: Failed + recovery note"]
     C -->|False| I["No dispatch in this execution"]
     F -->|False| J["No Gmail dispatch"]
 ~~~
@@ -67,8 +68,9 @@ The read-back check verifies the stored Sending status before Gmail. It is not a
 | First Update Row | Matches by Enquiry ID; writes Sending and the dispatch attempt timestamp. |
 | Read-back Get Row(s) | Filters by the same Enquiry ID and Sending status; returns the first matching row. |
 | IF1 | Allows Gmail only when the read-back status is Sending. |
-| Gmail Send Message | Sends the original enquiry's draft to its customer email address. Retry On Fail is disabled; On Error is Stop Workflow. |
-| Final Update Row | Matches by Enquiry ID; writes Sent and the Gmail Message ID returned by Gmail. |
+| Gmail Send Message | Sends the original enquiry's draft to its customer email address. Retry On Fail is disabled; On Error uses Continue (using error output). |
+| Mark Email as Sent | Success output only. Matches by Enquiry ID; writes Sent and the Gmail Message ID returned by Gmail. |
+| Mark Email as Failed | Error output only. Matches by Enquiry ID; writes Failed, preserves the dispatch-attempt timestamp, clears the Gmail Message ID and records recovery guidance. |
 
 ### Status Lifecycles
 
@@ -112,13 +114,18 @@ The Email Sent Status dropdown contains Not Sent, Sending, Sent and Failed.
 - The first update matches by Enquiry ID and writes Sending plus a timestamp.
 - A read-back checks the same Enquiry ID and Sending status.
 - IF1 routes only its True branch to Gmail.
-- Gmail automatic retry is disabled; errors stop the workflow.
+- Gmail automatic retry is disabled; the error output routes to Mark Email as Failed.
 - The final update matches by Enquiry ID and is configured to write Sent and the Gmail Message ID.
-- Workflow 02 is currently inactive. Keep it inactive until further controlled reliability testing is complete.
+- Workflow 02 is currently inactive. Keep it inactive except during explicitly authorised, controlled tests.
 
-### Test evidence — 14 December 2026
+### Test evidence — 14–15 December 2026
 
-One explicitly approved synthetic enquiry (ENQ-192) was successfully dispatched to a developer-controlled test mailbox. The n8n execution succeeded, the email was received, and the tracker was updated to Sent with a dispatch timestamp and Gmail Message ID. Workflow 02 was deactivated after the test. This is evidence for one successful single-record path only; it does not validate batch processing, failure recovery or concurrency behaviour.
+- **ENQ-192:** One explicitly approved synthetic enquiry was dispatched to a developer-controlled test mailbox. The n8n execution succeeded, the email was received, and the tracker showed Sent with a dispatch timestamp and Gmail Message ID.
+- **Queue and rejection test:** ENQ-200 and ENQ-201 were approved test records and the queue test showed both reaching Sent. ENQ-198 remained Rejected / Not Sent and was excluded. This demonstrates the tested queue behaviour, not a guarantee of sequential or race-free processing.
+- **Gmail failure test:** ENQ-201 was deliberately given a blank recipient. Gmail returned an invalid-email error; the error output ran Mark Email as Failed and the tracker showed Failed with recovery notes.
+- **Manual recovery:** The recipient was corrected, the user manually reset Failed to Not Sent, and reported that the recovery execution succeeded and generated a new Gmail Message ID. The final post-recovery tracker state was not independently verified from a screenshot.
+
+Workflow 02 was deactivated after controlled tests. No claim of exactly-once delivery or concurrency safety is made.
 
 ### Important limitations
 
@@ -128,7 +135,7 @@ One explicitly approved synthetic enquiry (ENQ-192) was successfully dispatched 
 - Gmail may accept a message even if the final Sheets update fails; the tracker can then remain Sending without a stored Message ID.
 - Exactly-once email delivery is not guaranteed.
 - One successful synthetic single-record test on 14 December 2026 verified the Sent status, Gmail Message ID and dispatch timestamp write-back. Additional cases remain untested.
-- There is no dedicated error-notification branch.
+- Gmail errors are routed to a dedicated Mark Email as Failed tracker-update branch. This is not a customer-facing or operator alert.
 
 ### Manual Recovery
 
@@ -140,7 +147,7 @@ If a record remains in Sending:
 4. If reliable evidence confirms no email was sent, a reviewer may reset the status to Not Sent after investigation and document the reason.
 5. If the outcome is uncertain, leave the status as Sending and investigate; do not risk a duplicate.
 
-The Failed status is for investigation, not an automatic resend instruction.
+The Failed status is for investigation, not an automatic resend instruction. Recovery requires a human to inspect the Gmail outcome, correct the underlying issue and deliberately reset the status when safe.
 
 ## Security Considerations
 
