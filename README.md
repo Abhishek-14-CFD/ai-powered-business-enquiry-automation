@@ -59,7 +59,7 @@ The Gemini Chat Model and Structured Output Parser are supporting subnodes of th
 5. A second Google Sheets read-back checks the same Enquiry ID and Sending status.
 6. IF1 allows Gmail only when the read-back status is Sending.
 7. Gmail sends the draft to the original enquiry's email address.
-8. Gmail has separate success and error outputs. The success path updates the tracker to Sent and stores the Gmail Message ID. The error path updates the tracker to Failed and writes recovery guidance; it does not automatically retry.
+8. Gmail has separate success and error outputs. The success path updates the tracker to Sent and stores the Gmail Message ID. The error path updates the tracker to Failed and writes recovery guidance; it does not automatically retry. The supplied live export does not explicitly clear Gmail Message ID; the sanitised public export adds an empty mapping as a documented portability correction.
 
 The read-back step is a consistency check, not an atomic lock. It does not eliminate overlapping-execution races.
 
