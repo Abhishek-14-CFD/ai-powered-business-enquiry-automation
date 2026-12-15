@@ -73,9 +73,9 @@ The read-back step is a consistency check, not an atomic lock. It does not elimi
 
 ### Workflow 02 — Nexora Customer Enquiry Approval & Email Dispatch
 
-[Workflow 02 - Approval and Email Dispatch](https://github.com/Abhishek-14-CFD/ai-powered-business-enquiry-automation/blob/main/docs/screenshots/workflow-02-approval-dispatch.png)
+[Workflow 02 - Approval and Email Dispatch](https://github.com/Abhishek-14-CFD/ai-powered-business-enquiry-automation/blob/main/docs/screenshots/Workflow 02 — Approval & Email Dispatch.png)
 
-![Workflow 02 - Approval and Email Dispatch](https://github.com/Abhishek-14-CFD/ai-powered-business-enquiry-automation/raw/main/docs/screenshots/workflow-02-approval-dispatch.png)
+![Workflow 02 - Approval and Email Dispatch](https://github.com/Abhishek-14-CFD/ai-powered-business-enquiry-automation/raw/main/docs/screenshots/Workflow 02 — Approval & Email Dispatch.png)
 
 ## Technology Stack
 
